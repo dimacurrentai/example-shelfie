@@ -1,1 +1,1 @@
-export const name = 'shelfie';
+export * from './types.js';
