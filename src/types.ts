@@ -1,0 +1,43 @@
+export const LOAN_STATUSES = ['available', 'on_loan'] as const;
+export type LoanStatus = (typeof LOAN_STATUSES)[number];
+
+export function isLoanStatus(value: unknown): value is LoanStatus {
+  return typeof value === 'string' && (LOAN_STATUSES as readonly string[]).includes(value);
+}
+
+/** Throws on anything that is not a known status; there is deliberately no default. */
+export function parseLoanStatus(value: unknown): LoanStatus {
+  if (!isLoanStatus(value)) {
+    throw new Error(
+      `Unknown loan status: ${JSON.stringify(value)} (expected one of ${LOAN_STATUSES.join(', ')})`,
+    );
+  }
+  return value;
+}
+
+export interface Book {
+  id: string;
+  title: string;
+  author: string;
+  status: LoanStatus;
+}
+
+export interface Member {
+  id: string;
+  name: string;
+}
+
+export interface Loan {
+  bookId: string;
+  memberId: string;
+  lentAt: string; // YYYY-MM-DD
+  dueAt: string; // YYYY-MM-DD
+}
+
+export interface Database {
+  books: Book[];
+  members: Member[];
+  loans: Loan[];
+}
+
+export const emptyDatabase = (): Database => ({ books: [], members: [], loans: [] });
