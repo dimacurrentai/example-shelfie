@@ -1,0 +1,82 @@
+import { addBook, addMember, findOverdue, giveBack, lend, today } from './library.js';
+import { loadDb, saveDb } from './store.js';
+
+export interface Io {
+  dbPath: string;
+  now: Date;
+  out: (line: string) => void;
+  err: (line: string) => void;
+}
+
+export const USAGE = `usage: shelfie <command> [args]
+
+commands:
+  add-book <id> <title> <author>   put a book on the shelf
+  add-member <id> <name>           register a member
+  lend <book> <member>             lend a book
+  return <book>                    take a book back
+  overdue                          list loans past their due date
+  list                             list every book and its status
+`;
+
+function expect(args: string[], count: number, usage: string): string[] {
+  if (args.length !== count) throw new Error(`usage: shelfie ${usage}`);
+  return args;
+}
+
+export function run(argv: string[], io: Io): number {
+  const [command, ...args] = argv;
+  try {
+    const db = loadDb(io.dbPath);
+    const onDate = today(io.now);
+    let changed = false;
+    switch (command) {
+      case 'add-book': {
+        const [id, title, author] = expect(args, 3, 'add-book <id> <title> <author>');
+        addBook(db, { id, title, author });
+        io.out(`added book ${id}`);
+        changed = true;
+        break;
+      }
+      case 'add-member': {
+        const [id, name] = expect(args, 2, 'add-member <id> <name>');
+        addMember(db, { id, name });
+        io.out(`added member ${id}`);
+        changed = true;
+        break;
+      }
+      case 'lend': {
+        const [bookId, memberId] = expect(args, 2, 'lend <book> <member>');
+        const loan = lend(db, bookId, memberId, onDate);
+        io.out(`${bookId} lent to ${memberId}, due ${loan.dueAt}`);
+        changed = true;
+        break;
+      }
+      case 'return': {
+        const [bookId] = expect(args, 1, 'return <book>');
+        giveBack(db, bookId);
+        io.out(`${bookId} returned`);
+        changed = true;
+        break;
+      }
+      case 'overdue': {
+        for (const loan of findOverdue(db, onDate)) {
+          io.out(`${loan.bookId}\t${loan.memberId}\tdue ${loan.dueAt}`);
+        }
+        break;
+      }
+      case 'list': {
+        for (const book of db.books) io.out(`${book.id}\t${book.status}\t${book.title}`);
+        break;
+      }
+      default:
+        io.err(USAGE);
+        return 2;
+    }
+    if (changed) saveDb(io.dbPath, db);
+    return 0;
+  } catch (error) {
+    io.err(`error: ${error instanceof Error ? error.message : String(error)}`);
+    return 1;
+  }
+}

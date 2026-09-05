@@ -1,0 +1,49 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { run } from '../src/cli.js';
+
+function shelf() {
+  const dbPath = join(mkdtempSync(join(tmpdir(), 'shelfie-')), 'shelfie.json');
+  const out: string[] = [];
+  const err: string[] = [];
+  const call = (argv: string[], now = new Date(2026, 8, 10, 12)): number => {
+    out.length = 0;
+    err.length = 0;
+    return run(argv, { dbPath, now, out: (l) => out.push(l), err: (l) => err.push(l) });
+  };
+  return { call, out, err };
+}
+
+test('add, lend, list and return', () => {
+  const s = shelf();
+  assert.equal(s.call(['add-book', 'b1', 'The Pragmatic Programmer', 'Hunt & Thomas']), 0);
+  assert.equal(s.call(['add-member', 'm1', 'Jonas']), 0);
+  assert.equal(s.call(['lend', 'b1', 'm1']), 0);
+  assert.match(s.out[0], /due 2026-09-24/);
+  s.call(['list']);
+  assert.equal(s.out[0], 'b1\ton_loan\tThe Pragmatic Programmer');
+  assert.equal(s.call(['return', 'b1']), 0);
+  s.call(['list']);
+  assert.equal(s.out[0], 'b1\tavailable\tThe Pragmatic Programmer');
+});
+
+test('overdue lists loans past their due date', () => {
+  const s = shelf();
+  s.call(['add-book', 'b1', 'Refactoring', 'Fowler']);
+  s.call(['add-member', 'm1', 'Wen']);
+  s.call(['lend', 'b1', 'm1']);
+  s.call(['overdue'], new Date(2026, 8, 24, 12));
+  assert.deepEqual(s.out, []);
+  s.call(['overdue'], new Date(2026, 8, 25, 12));
+  assert.equal(s.out.length, 1);
+  assert.match(s.out[0], /^b1\tm1\tdue 2026-09-24/);
+});
+
+test('errors exit with 1 and a message', () => {
+  const s = shelf();
+  assert.equal(s.call(['lend', 'nope', 'm1']), 1);
+  assert.match(s.err[0], /No such book: nope/);
+});

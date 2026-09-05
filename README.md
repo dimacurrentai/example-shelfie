@@ -1,5 +1,33 @@
 # shelfie
 
-A tiny library and CLI for tracking an office book-lending shelf.
+A tiny library and CLI for tracking an office book-lending shelf: books,
+members and loans, kept in one local JSON file.
 
-Work in progress.
+## Usage
+
+```sh
+npm install
+npm run build
+
+shelfie add-book b1 "The Pragmatic Programmer" "Hunt & Thomas"
+shelfie add-member m1 Jonas
+shelfie lend b1 m1
+shelfie overdue
+shelfie return b1
+shelfie list
+```
+
+During development `npm run shelfie -- list` runs the TypeScript directly.
+
+## Data file
+
+Everything lives in `shelfie.json` in the current directory, or wherever
+`SHELFIE_DB` points. The file is plain JSON and safe to edit by hand, but
+shelfie refuses to load values it does not recognise (for example an
+unknown book status) instead of guessing.
+
+## Development
+
+```sh
+npm test
+```
