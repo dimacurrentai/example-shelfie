@@ -1,0 +1,4 @@
+# Every change needs one approval from a code owner.
+*        jonas@example.com
+/docs/   wen.li@example.com jonas@example.com
+/test/   wen.li@example.com jonas@example.com
