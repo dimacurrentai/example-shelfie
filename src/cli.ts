@@ -1,5 +1,7 @@
+import { parseArgs } from 'node:util';
 import { addBook, addMember, findOverdue, giveBack, lend, today } from './library.js';
 import { loadDb, saveDb } from './store.js';
+import { parseMemberTier } from './types.js';
 
 export interface Io {
   dbPath: string;
@@ -12,7 +14,7 @@ export const USAGE = `usage: shelfie <command> [args]
 
 commands:
   add-book <id> <title> <author>   put a book on the shelf
-  add-member <id> <name>           register a member
+  add-member <id> <name> [--tier T] register a member; T is basic (default) or plus
   lend <book> <member>             lend a book
   return <book>                    take a book back
   overdue                          list loans past their due date
@@ -39,8 +41,13 @@ export function run(argv: string[], io: Io): number {
         break;
       }
       case 'add-member': {
-        const [id, name] = expect(args, 2, 'add-member <id> <name>');
-        addMember(db, { id, name });
+        const { values, positionals } = parseArgs({
+          args,
+          options: { tier: { type: 'string' } },
+          allowPositionals: true,
+        });
+        const [id, name] = expect(positionals, 2, 'add-member <id> <name> [--tier basic|plus]');
+        addMember(db, { id, name, tier: parseMemberTier(values.tier ?? 'basic') });
         io.out(`added member ${id}`);
         changed = true;
         break;

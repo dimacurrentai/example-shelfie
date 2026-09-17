@@ -15,6 +15,22 @@ export function parseLoanStatus(value: unknown): LoanStatus {
   return value;
 }
 
+export const MEMBER_TIERS = ['basic', 'plus'] as const;
+export type MemberTier = (typeof MEMBER_TIERS)[number];
+
+export function isMemberTier(value: unknown): value is MemberTier {
+  return typeof value === 'string' && (MEMBER_TIERS as readonly string[]).includes(value);
+}
+
+export function parseMemberTier(value: unknown): MemberTier {
+  if (!isMemberTier(value)) {
+    throw new Error(
+      `Unknown member tier: ${JSON.stringify(value)} (expected one of ${MEMBER_TIERS.join(', ')})`,
+    );
+  }
+  return value;
+}
+
 export interface Book {
   id: string;
   title: string;
@@ -25,6 +41,7 @@ export interface Book {
 export interface Member {
   id: string;
   name: string;
+  tier: MemberTier;
 }
 
 export interface Loan {

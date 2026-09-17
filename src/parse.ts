@@ -1,4 +1,4 @@
-import { parseLoanStatus, type Book, type Database, type Loan, type Member } from './types.js';
+import { parseLoanStatus, parseMemberTier, type Book, type Database, type Loan, type Member } from './types.js';
 
 type Row = Record<string, unknown>;
 
@@ -41,6 +41,9 @@ export function parseDatabase(raw: unknown): Database {
       (o): Member => ({
         id: text(o, 'id', 'member'),
         name: text(o, 'name', 'member'),
+        // Files written before tiers existed have no tier. Missing means basic;
+        // a tier we do not recognise still throws.
+        tier: o.tier === undefined ? 'basic' : parseMemberTier(o.tier),
       }),
     ),
     loans: rows(root.loans, 'loans').map(

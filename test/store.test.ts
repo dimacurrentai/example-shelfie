@@ -39,3 +39,13 @@ test('an unknown status in the file fails loudly', () => {
   );
   assert.throws(() => loadDb(path), /Unknown loan status: "borrowed"/);
 });
+
+test('a member without a tier is read as basic, an unknown tier throws', () => {
+  const path = tmpFile();
+  const file = (member: object) =>
+    JSON.stringify({ books: [], members: [member], loans: [] });
+  writeFileSync(path, file({ id: 'm1', name: 'Wen' }));
+  assert.equal(loadDb(path).members[0].tier, 'basic');
+  writeFileSync(path, file({ id: 'm1', name: 'Wen', tier: 'gold' }));
+  assert.throws(() => loadDb(path), /Unknown member tier: "gold"/);
+});

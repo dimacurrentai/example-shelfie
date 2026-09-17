@@ -31,3 +31,18 @@ unknown book status) instead of guessing.
 ```sh
 npm test
 ```
+
+## Members and loan periods
+
+Every member has a tier, which decides how long they can keep a book:
+
+| Tier    | Loan period |
+| ------- | ----------- |
+| `basic` | 14 days     |
+| `plus`  | 28 days     |
+
+```sh
+shelfie add-member m2 Aisha --tier plus
+```
+
+Without `--tier` a member is `basic`.

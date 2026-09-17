@@ -1,6 +1,10 @@
-import type { Book, Database, Loan, Member } from './types.js';
+import type { Book, Database, Loan, Member, MemberTier } from './types.js';
 
-export const LOAN_PERIOD_DAYS = 14;
+/** Loan period per member tier, in days. */
+export const LOAN_PERIOD_DAYS: Record<MemberTier, number> = {
+  basic: 14,
+  plus: 28,
+};
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 
@@ -34,16 +38,19 @@ export function addBook(db: Database, input: { id: string; title: string; author
   return book;
 }
 
-export function addMember(db: Database, input: { id: string; name: string }): Member {
+export function addMember(
+  db: Database,
+  input: { id: string; name: string; tier?: MemberTier },
+): Member {
   if (db.members.some((m) => m.id === input.id)) throw new Error(`Member ${input.id} already exists`);
-  const member: Member = { ...input };
+  const member: Member = { id: input.id, name: input.name, tier: input.tier ?? 'basic' };
   db.members.push(member);
   return member;
 }
 
 export function lend(db: Database, bookId: string, memberId: string, onDate: string): Loan {
   const book = findBook(db, bookId);
-  findMember(db, memberId);
+  const member = findMember(db, memberId);
   if (book.status !== 'available') {
     throw new Error(`${book.title} is not available (${book.status})`);
   }
@@ -51,7 +58,7 @@ export function lend(db: Database, bookId: string, memberId: string, onDate: str
     bookId,
     memberId,
     lentAt: onDate,
-    dueAt: addDays(onDate, LOAN_PERIOD_DAYS),
+    dueAt: addDays(onDate, LOAN_PERIOD_DAYS[member.tier]),
   };
   db.loans.push(loan);
   book.status = 'on_loan';

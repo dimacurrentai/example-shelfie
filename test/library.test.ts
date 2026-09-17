@@ -52,3 +52,13 @@ test('duplicate ids are rejected', () => {
   assert.throws(() => addBook(db, { id: 'b1', title: 'x', author: 'y' }), /already exists/);
   assert.throws(() => addMember(db, { id: 'm1', name: 'x' }), /already exists/);
 });
+
+test('plus members get 28 days', () => {
+  const db = shelf();
+  addMember(db, { id: 'm2', name: 'Aisha', tier: 'plus' });
+  assert.equal(lend(db, 'b1', 'm2', '2026-09-10').dueAt, '2026-10-08');
+});
+
+test('members are basic unless told otherwise', () => {
+  assert.equal(shelf().members[0].tier, 'basic');
+});
