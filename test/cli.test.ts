@@ -47,3 +47,11 @@ test('errors exit with 1 and a message', () => {
   assert.equal(s.call(['lend', 'nope', 'm1']), 1);
   assert.match(s.err[0], /No such book: nope/);
 });
+
+test('add-member --tier plus lends for 28 days', () => {
+  const s = shelf();
+  s.call(['add-book', 'b1', 'Designing Data-Intensive Applications', 'Kleppmann']);
+  assert.equal(s.call(['add-member', 'm1', 'Aisha', '--tier', 'plus']), 0);
+  s.call(['lend', 'b1', 'm1']);
+  assert.match(s.out[0], /due 2026-10-08/);
+});
