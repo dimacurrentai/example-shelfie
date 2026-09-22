@@ -15,7 +15,7 @@ export function parseLoanStatus(value: unknown): LoanStatus {
   return value;
 }
 
-export const MEMBER_TIERS = ['basic', 'plus'] as const;
+export const MEMBER_TIERS = ['basic', 'plus', 'staff'] as const;
 export type MemberTier = (typeof MEMBER_TIERS)[number];
 
 export function isMemberTier(value: unknown): value is MemberTier {
