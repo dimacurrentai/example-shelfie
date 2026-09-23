@@ -4,6 +4,7 @@ import type { Book, Database, Loan, Member, MemberTier } from './types.js';
 export const LOAN_PERIOD_DAYS: Record<MemberTier, number> = {
   basic: 14,
   plus: 28,
+  staff: 90,
 };
 
 const pad = (n: number): string => String(n).padStart(2, '0');
