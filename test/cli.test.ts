@@ -55,3 +55,22 @@ test('add-member --tier plus lends for 28 days', () => {
   s.call(['lend', 'b1', 'm1']);
   assert.match(s.out[0], /due 2026-10-08/);
 });
+
+test('an unknown command prints usage and exits 2', () => {
+  const s = shelf();
+  assert.equal(s.call(['frobnicate']), 2);
+  assert.match(s.err[0], /^usage: shelfie/);
+});
+
+test('an unknown tier is rejected', () => {
+  const s = shelf();
+  assert.equal(s.call(['add-member', 'm9', 'Nobody', '--tier', 'gold']), 1);
+  assert.match(s.err[0], /Unknown member tier: "gold"/);
+});
+
+test('lending to a member that does not exist fails', () => {
+  const s = shelf();
+  s.call(['add-book', 'b1', 'Refactoring', 'Fowler']);
+  assert.equal(s.call(['lend', 'b1', 'ghost']), 1);
+  assert.match(s.err[0], /No such member: ghost/);
+});
