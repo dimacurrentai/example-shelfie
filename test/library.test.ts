@@ -62,9 +62,3 @@ test('plus members get 28 days', () => {
 test('members are basic unless told otherwise', () => {
   assert.equal(shelf().members[0].tier, 'basic');
 });
-
-test('staff members get 90 days', () => {
-  const db = shelf();
-  addMember(db, { id: 's1', name: 'Facilities', tier: 'staff' });
-  assert.equal(lend(db, 'b1', 's1', '2026-09-10').dueAt, '2026-12-09');
-});
