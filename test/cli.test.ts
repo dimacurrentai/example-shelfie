@@ -4,15 +4,16 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { run } from '../src/cli.js';
+import { JsonFileStore } from '../src/jsonFileStore.js';
 
 function shelf() {
-  const dbPath = join(mkdtempSync(join(tmpdir(), 'shelfie-')), 'shelfie.json');
+  const store = new JsonFileStore(join(mkdtempSync(join(tmpdir(), 'shelfie-')), 'shelfie.json'));
   const out: string[] = [];
   const err: string[] = [];
   const call = (argv: string[], now = new Date(2026, 8, 10, 12)): number => {
     out.length = 0;
     err.length = 0;
-    return run(argv, { dbPath, now, out: (l) => out.push(l), err: (l) => err.push(l) });
+    return run(argv, { store, now, out: (l) => out.push(l), err: (l) => err.push(l) });
   };
   return { call, out, err };
 }
