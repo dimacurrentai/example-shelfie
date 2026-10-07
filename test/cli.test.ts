@@ -1,13 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { run } from '../src/cli.js';
-import { JsonFileStore } from '../src/jsonFileStore.js';
+import { MemoryStore } from '../src/memoryStore.js';
 
 function shelf() {
-  const store = new JsonFileStore(join(mkdtempSync(join(tmpdir(), 'shelfie-')), 'shelfie.json'));
+  const store = new MemoryStore();
   const out: string[] = [];
   const err: string[] = [];
   const call = (argv: string[], now = new Date(2026, 8, 10, 12)): number => {
