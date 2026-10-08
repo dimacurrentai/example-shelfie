@@ -1,10 +1,10 @@
 import { parseArgs } from 'node:util';
 import { addBook, addMember, findOverdue, giveBack, lend, today } from './library.js';
-import { loadDb, saveDb } from './store.js';
+import type { Store } from './store.js';
 import { parseMemberTier } from './types.js';
 
 export interface Io {
-  dbPath: string;
+  store: Store;
   now: Date;
   out: (line: string) => void;
   err: (line: string) => void;
@@ -29,7 +29,7 @@ function expect(args: string[], count: number, usage: string): string[] {
 export function run(argv: string[], io: Io): number {
   const [command, ...args] = argv;
   try {
-    const db = loadDb(io.dbPath);
+    const db = io.store.read();
     const onDate = today(io.now);
     let changed = false;
     switch (command) {
@@ -80,7 +80,7 @@ export function run(argv: string[], io: Io): number {
         io.err(USAGE);
         return 2;
     }
-    if (changed) saveDb(io.dbPath, db);
+    if (changed) io.store.write(db);
     return 0;
   } catch (error) {
     io.err(`error: ${error instanceof Error ? error.message : String(error)}`);
