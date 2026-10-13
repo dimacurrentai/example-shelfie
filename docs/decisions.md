@@ -20,3 +20,22 @@ longer, they take it off the shelf for good and tell the maintainers.
 
 Consequences: `MEMBER_TIERS` is `['basic', 'plus']`. Adding a tier again
 needs a new entry here that explains what is different from the last time.
+
+## 2026-10-13: Overdue is a stored status
+
+Status: accepted
+
+Context: Until now a loan was overdue when its due date was before today;
+nothing was stored. The reminder mails Aisha is building need to know
+when a book became overdue (first nudge after three days, second after
+ten). A computed flag only says "overdue now", and every run would have
+to work the date out again and guess whether a reminder had gone out.
+
+Decision: `overdue` is a value of `LoanStatus`. `shelfie overdue` runs
+`sweepOverdue`, which moves `on_loan` books past their due date to
+`overdue` and records `overdueSince` on the loan. Sweeping is idempotent.
+Returning an overdue book makes it `available`; an overdue book cannot be
+lent again until it is back.
+
+Consequences: Status can be stale until the sweep runs. Cron the sweep.
+Old data files stay valid, since `overdue` is only ever added.

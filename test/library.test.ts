@@ -1,6 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addBook, addDays, addMember, findOverdue, giveBack, lend } from '../src/library.js';
+import {
+  addBook,
+  addDays,
+  addMember,
+  findOverdue,
+  giveBack,
+  lend,
+  sweepOverdue,
+} from '../src/library.js';
 import { emptyDatabase } from '../src/types.js';
 
 function shelf() {
@@ -36,11 +44,27 @@ test('giveBack throws for a book that is not on loan', () => {
   assert.throws(() => giveBack(shelf(), 'b1'), /not on loan/);
 });
 
-test('findOverdue compares the due date with today', () => {
+test('sweepOverdue stores the status and the day it began, once', () => {
   const db = shelf();
   lend(db, 'b1', 'm1', '2026-09-10');
-  assert.equal(findOverdue(db, '2026-09-24').length, 0);
-  assert.equal(findOverdue(db, '2026-09-25').length, 1);
+  assert.equal(sweepOverdue(db, '2026-09-24').length, 0);
+  assert.equal(findOverdue(db).length, 0);
+  assert.equal(sweepOverdue(db, '2026-09-26').length, 1);
+  assert.equal(db.books[0].status, 'overdue');
+  assert.equal(db.loans[0].overdueSince, '2026-09-25');
+  assert.equal(sweepOverdue(db, '2026-09-30').length, 0);
+  assert.equal(db.loans[0].overdueSince, '2026-09-25');
+  assert.equal(findOverdue(db).length, 1);
+});
+
+test('an overdue book is not available, and returning it makes it available again', () => {
+  const db = shelf();
+  lend(db, 'b1', 'm1', '2026-09-10');
+  sweepOverdue(db, '2026-09-26');
+  assert.throws(() => lend(db, 'b1', 'm1', '2026-09-26'), /not available \(overdue\)/);
+  giveBack(db, 'b1');
+  assert.equal(db.books[0].status, 'available');
+  assert.equal(findOverdue(db).length, 0);
 });
 
 test('addDays crosses month boundaries', () => {

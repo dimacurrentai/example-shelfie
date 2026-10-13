@@ -46,3 +46,14 @@ shelfie add-member m2 Aisha --tier plus
 ```
 
 Without `--tier` a member is `basic`.
+
+## Book statuses
+
+| Status      | Meaning                                                              |
+| ----------- | -------------------------------------------------------------------- |
+| `available` | on the shelf                                                         |
+| `on_loan`   | lent out and still within its loan period                            |
+| `overdue`   | past its due date; set by `shelfie overdue`, with the day it began   |
+
+`shelfie overdue` is what moves books to `overdue`, so run it regularly
+(a daily cron job is plenty). Returning a book makes it `available` again.
