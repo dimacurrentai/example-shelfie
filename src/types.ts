@@ -1,4 +1,4 @@
-export const LOAN_STATUSES = ['available', 'on_loan'] as const;
+export const LOAN_STATUSES = ['available', 'on_loan', 'overdue'] as const;
 export type LoanStatus = (typeof LOAN_STATUSES)[number];
 
 export function isLoanStatus(value: unknown): value is LoanStatus {
@@ -49,6 +49,8 @@ export interface Loan {
   memberId: string;
   lentAt: string; // YYYY-MM-DD
   dueAt: string; // YYYY-MM-DD
+  /** Set by sweepOverdue the first time a loan is found past its due date. */
+  overdueSince?: string;
 }
 
 export interface Database {

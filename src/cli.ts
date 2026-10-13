@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util';
-import { addBook, addMember, findOverdue, giveBack, lend, today } from './library.js';
+import { addBook, addMember, findOverdue, giveBack, lend, sweepOverdue, today } from './library.js';
 import type { Store } from './store.js';
 import { parseMemberTier } from './types.js';
 
@@ -17,7 +17,7 @@ commands:
   add-member <id> <name> [--tier T] register a member; T is basic (default) or plus
   lend <book> <member>             lend a book
   return <book>                    take a book back
-  overdue                          list loans past their due date
+  overdue                          mark and list loans past their due date
   list                             list every book and its status
 `;
 
@@ -67,8 +67,12 @@ export function run(argv: string[], io: Io): number {
         break;
       }
       case 'overdue': {
-        for (const loan of findOverdue(db, onDate)) {
-          io.out(`${loan.bookId}\t${loan.memberId}\tdue ${loan.dueAt}`);
+        // Persist the transition so reminders can tell when a book became overdue.
+        if (sweepOverdue(db, onDate).length > 0) changed = true;
+        for (const loan of findOverdue(db)) {
+          io.out(
+            `${loan.bookId}\t${loan.memberId}\tdue ${loan.dueAt}\toverdue since ${loan.overdueSince}`,
+          );
         }
         break;
       }

@@ -52,6 +52,9 @@ export function parseDatabase(raw: unknown): Database {
         memberId: text(o, 'memberId', 'loan'),
         lentAt: text(o, 'lentAt', 'loan'),
         dueAt: text(o, 'dueAt', 'loan'),
+        ...(o.overdueSince === undefined
+          ? {}
+          : { overdueSince: text(o, 'overdueSince', 'loan') }),
       }),
     ),
   };

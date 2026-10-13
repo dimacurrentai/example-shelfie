@@ -72,3 +72,14 @@ test('lending to a member that does not exist fails', () => {
   assert.equal(s.call(['lend', 'b1', 'ghost']), 1);
   assert.match(s.err[0], /No such member: ghost/);
 });
+
+test('overdue stores the status that list then shows', () => {
+  const s = shelf();
+  s.call(['add-book', 'b1', 'Refactoring', 'Fowler']);
+  s.call(['add-member', 'm1', 'Wen']);
+  s.call(['lend', 'b1', 'm1']);
+  s.call(['overdue'], new Date(2026, 8, 26, 12));
+  assert.match(s.out[0], /overdue since 2026-09-25$/);
+  s.call(['list']);
+  assert.equal(s.out[0], 'b1\toverdue\tRefactoring');
+});

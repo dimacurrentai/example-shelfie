@@ -74,7 +74,25 @@ export function giveBack(db: Database, bookId: string): Loan {
   return loan;
 }
 
-/** An overdue loan is computed, not stored: past its due date and not yet returned. */
-export function findOverdue(db: Database, onDate: string): Loan[] {
-  return db.loans.filter((loan) => loan.dueAt < onDate);
+/**
+ * Moves every on_loan book that is past its due date to overdue and records
+ * the day it became overdue. Safe to run repeatedly. Returns the loans it
+ * changed.
+ */
+export function sweepOverdue(db: Database, onDate: string): Loan[] {
+  const changed: Loan[] = [];
+  for (const loan of db.loans) {
+    const book = findBook(db, loan.bookId);
+    if (book.status === 'on_loan' && loan.dueAt < onDate) {
+      book.status = 'overdue';
+      loan.overdueSince = addDays(loan.dueAt, 1);
+      changed.push(loan);
+    }
+  }
+  return changed;
+}
+
+/** Loans whose book is currently stored as overdue. Run sweepOverdue first. */
+export function findOverdue(db: Database): Loan[] {
+  return db.loans.filter((loan) => findBook(db, loan.bookId).status === 'overdue');
 }
