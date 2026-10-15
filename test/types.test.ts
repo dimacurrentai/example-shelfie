@@ -15,3 +15,7 @@ test('parseMemberTier accepts every listed tier and rejects the rest', () => {
   for (const tier of MEMBER_TIERS) assert.equal(parseMemberTier(tier), tier);
   assert.throws(() => parseMemberTier('gold'), /Unknown member tier: "gold"/);
 });
+
+test('reserved is not a loan status', () => {
+  assert.throws(() => parseLoanStatus('reserved'), /Unknown loan status: "reserved"/);
+});
