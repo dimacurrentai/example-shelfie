@@ -1,3 +1,7 @@
+/**
+ * Where a copy of a book is in its life on the shelf; stored in the data file.
+ * `reserved` was proposed and rejected, see docs/decisions.md (2026-10-15).
+ */
 export const LOAN_STATUSES = ['available', 'on_loan', 'overdue'] as const;
 export type LoanStatus = (typeof LOAN_STATUSES)[number];
 

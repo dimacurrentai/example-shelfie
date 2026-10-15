@@ -39,3 +39,21 @@ lent again until it is back.
 
 Consequences: Status can be stale until the sweep runs. Cron the sweep.
 Old data files stay valid, since `overdue` is only ever added.
+
+## 2026-10-15: No `reserved` status
+
+Status: rejected
+
+Context: A `reserved` value for `LoanStatus` was proposed so that someone
+could put their name on a book that is out. It would need a queue (who is
+next?), a way to expire a hold, and a decision about what the loan
+period means for a held book.
+
+Decision: Do not add it. No queueing; first come first served. The shelf
+has about a dozen members. If a book is out, ask the person who has it, or
+wait until it is back.
+
+Consequences: `LOAN_STATUSES` has no `reserved`, and a data file that
+contains one is rejected on load like any other unknown value. Revisit
+only if the shelf grows to the point where people regularly miss books
+because there is no way to line up.
