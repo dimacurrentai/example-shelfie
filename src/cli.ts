@@ -77,7 +77,11 @@ export function run(argv: string[], io: Io): number {
         break;
       }
       case 'list': {
-        for (const book of db.books) io.out(`${book.id}\t${book.status}\t${book.title}`);
+        for (const book of db.books) {
+          const loan = db.loans.find((l) => l.bookId === book.id);
+          const where = loan ? `\t${loan.memberId}, due ${loan.dueAt}` : '';
+          io.out(`${book.id}\t${book.status}\t${book.title}${where}`);
+        }
         break;
       }
       default:

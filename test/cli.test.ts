@@ -22,7 +22,7 @@ test('add, lend, list and return', () => {
   assert.equal(s.call(['lend', 'b1', 'm1']), 0);
   assert.match(s.out[0], /due 2026-09-24/);
   s.call(['list']);
-  assert.equal(s.out[0], 'b1\ton_loan\tThe Pragmatic Programmer');
+  assert.equal(s.out[0], 'b1\ton_loan\tThe Pragmatic Programmer\tm1, due 2026-09-24');
   assert.equal(s.call(['return', 'b1']), 0);
   s.call(['list']);
   assert.equal(s.out[0], 'b1\tavailable\tThe Pragmatic Programmer');
@@ -81,5 +81,5 @@ test('overdue stores the status that list then shows', () => {
   s.call(['overdue'], new Date(2026, 8, 26, 12));
   assert.match(s.out[0], /overdue since 2026-09-25$/);
   s.call(['list']);
-  assert.equal(s.out[0], 'b1\toverdue\tRefactoring');
+  assert.equal(s.out[0], 'b1\toverdue\tRefactoring\tm1, due 2026-09-24');
 });
