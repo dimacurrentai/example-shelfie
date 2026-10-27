@@ -57,3 +57,31 @@ Consequences: `LOAN_STATUSES` has no `reserved`, and a data file that
 contains one is rejected on load like any other unknown value. Revisit
 only if the shelf grows to the point where people regularly miss books
 because there is no way to line up.
+
+## 2026-10-27: Versioned data file, UTC timestamps, unknown values still fail
+
+Status: accepted
+
+Context: Loan dates were bare local dates (`2026-10-15`). The reminder
+job runs on different machines and time zones, so the same book was
+marked overdue up to a day early or late depending on who ran
+`shelfie overdue`. Fixing that changes the shape of the file.
+
+Decision: The file has a `version` field; the current version is 2.
+Loan times (`lentAt`, `dueAt`, `overdueSince`) are UTC ISO 8601 instants.
+A file with no version is version 1 and is upgraded when read: a loan is
+lent at the start of its date and due at the end of its due date, UTC. The
+upgrade is written back only the next time something is saved. There is no
+downgrade. A version we do not know is an error.
+
+Unknown enum values keep failing loudly. A status or tier read from disk
+that is not in `LOAN_STATUSES` or `MEMBER_TIERS` throws; we never fall
+back to a default such as `available`. This is deliberate. A silently
+"fixed" value would hide a book, or give someone the wrong loan period,
+and the file is small and hand-editable, so an error that names the value
+is cheap to act on. The contrast: a field that is absent is legitimate in
+an old file (no `tier` means `basic`), so absence has a default and
+unrecognised values do not.
+
+Consequences: Change the shape of the file only by bumping
+`DATABASE_VERSION` and adding a step in `parse.ts`.

@@ -7,7 +7,7 @@ function shelf() {
   const store = new MemoryStore();
   const out: string[] = [];
   const err: string[] = [];
-  const call = (argv: string[], now = new Date(2026, 8, 10, 12)): number => {
+  const call = (argv: string[], now = new Date('2026-09-10T12:00:00Z')): number => {
     out.length = 0;
     err.length = 0;
     return run(argv, { store, now, out: (l) => out.push(l), err: (l) => err.push(l) });
@@ -33,9 +33,9 @@ test('overdue lists loans past their due date', () => {
   s.call(['add-book', 'b1', 'Refactoring', 'Fowler']);
   s.call(['add-member', 'm1', 'Wen']);
   s.call(['lend', 'b1', 'm1']);
-  s.call(['overdue'], new Date(2026, 8, 24, 12));
+  s.call(['overdue'], new Date('2026-09-24T12:00:00Z'));
   assert.deepEqual(s.out, []);
-  s.call(['overdue'], new Date(2026, 8, 25, 12));
+  s.call(['overdue'], new Date('2026-09-25T12:00:00Z'));
   assert.equal(s.out.length, 1);
   assert.match(s.out[0], /^b1\tm1\tdue 2026-09-24/);
 });
@@ -78,8 +78,8 @@ test('overdue stores the status that list then shows', () => {
   s.call(['add-book', 'b1', 'Refactoring', 'Fowler']);
   s.call(['add-member', 'm1', 'Wen']);
   s.call(['lend', 'b1', 'm1']);
-  s.call(['overdue'], new Date(2026, 8, 26, 12));
-  assert.match(s.out[0], /overdue since 2026-09-25$/);
+  s.call(['overdue'], new Date('2026-09-26T12:00:00Z'));
+  assert.match(s.out[0], /overdue since 2026-09-24$/);
   s.call(['list']);
   assert.equal(s.out[0], 'b1\toverdue\tRefactoring\tm1, due 2026-09-24');
 });
