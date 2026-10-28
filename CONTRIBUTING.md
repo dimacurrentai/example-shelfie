@@ -28,3 +28,10 @@ array, with a `parse...` function. When you add or remove a value:
 - write a note in `docs/decisions.md` explaining why;
 - remember that values read from disk that are not in the array must keep
   failing loudly.
+
+## Changing the data file
+
+Bump `DATABASE_VERSION` in `src/types.ts`, add the upgrade step in
+`src/parse.ts` so old files still load, add a fixture under
+`test/fixtures/` and describe why in the commit body and
+`docs/decisions.md`.

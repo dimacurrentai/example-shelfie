@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { JsonFileStore } from '../src/jsonFileStore.js';
@@ -57,4 +57,19 @@ test('MemoryStore hands out copies, not shared state', () => {
   assert.equal(store.read().books.length, 0);
   store.write(db);
   assert.equal(store.read().books.length, 1);
+});
+
+test('a real version 1 file is read, and saved back as version 2', () => {
+  const path = tmpFile();
+  copyFileSync(new URL('./fixtures/v1.json', import.meta.url), path);
+  const store = new JsonFileStore(path);
+  const db = store.read();
+  assert.equal(db.books[0].status, 'overdue');
+  assert.equal(db.members[0].tier, 'basic');
+  assert.equal(db.loans[0].overdueSince, '2026-10-15T00:00:00.000Z');
+  assert.equal(JSON.parse(readFileSync(path, 'utf8')).version, undefined);
+  store.write(db);
+  const saved = JSON.parse(readFileSync(path, 'utf8'));
+  assert.equal(saved.version, 2);
+  assert.equal(saved.loans[1].dueAt, '2026-11-17T23:59:59.999Z');
 });

@@ -1,0 +1,15 @@
+{
+  "books": [
+    { "id": "b1", "title": "The Pragmatic Programmer", "author": "Hunt & Thomas", "status": "overdue" },
+    { "id": "b2", "title": "Refactoring", "author": "Fowler", "status": "on_loan" },
+    { "id": "b3", "title": "Working Effectively with Legacy Code", "author": "Feathers", "status": "available" }
+  ],
+  "members": [
+    { "id": "m1", "name": "Jonas" },
+    { "id": "m2", "name": "Wen", "tier": "plus" }
+  ],
+  "loans": [
+    { "bookId": "b1", "memberId": "m1", "lentAt": "2026-09-30", "dueAt": "2026-10-14", "overdueSince": "2026-10-15" },
+    { "bookId": "b2", "memberId": "m2", "lentAt": "2026-10-20", "dueAt": "2026-11-17" }
+  ]
+}
