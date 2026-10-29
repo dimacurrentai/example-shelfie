@@ -57,3 +57,15 @@ Without `--tier` a member is `basic`.
 
 `shelfie overdue` is what moves books to `overdue`, so run it regularly
 (a daily cron job is plenty). Returning a book makes it `available` again.
+
+## Upgrading the data file
+
+The data file carries a `version`. Files from before versioning (no
+`version` field, bare `YYYY-MM-DD` loan dates) are read as version 1 and
+converted in memory; the next command that changes something saves the
+file as version 2 with UTC timestamps. There is no downgrade, so keep a
+copy of `shelfie.json` if you might go back to an older shelfie.
+
+A file with a status, tier or version this shelfie does not know is
+rejected with an error that names the value. Fix the file, do not expect
+shelfie to guess.

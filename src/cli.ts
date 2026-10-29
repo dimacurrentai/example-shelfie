@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util';
-import { addBook, addMember, findOverdue, giveBack, lend, sweepOverdue, today } from './library.js';
+import { addBook, addMember, findOverdue, giveBack, lend, sweepOverdue } from './library.js';
 import type { Store } from './store.js';
 import { parseMemberTier } from './types.js';
 
@@ -21,6 +21,8 @@ commands:
   list                             list every book and its status
 `;
 
+const day = (iso: string): string => iso.slice(0, 10);
+
 function expect(args: string[], count: number, usage: string): string[] {
   if (args.length !== count) throw new Error(`usage: shelfie ${usage}`);
   return args;
@@ -30,7 +32,6 @@ export function run(argv: string[], io: Io): number {
   const [command, ...args] = argv;
   try {
     const db = io.store.read();
-    const onDate = today(io.now);
     let changed = false;
     switch (command) {
       case 'add-book': {
@@ -54,8 +55,8 @@ export function run(argv: string[], io: Io): number {
       }
       case 'lend': {
         const [bookId, memberId] = expect(args, 2, 'lend <book> <member>');
-        const loan = lend(db, bookId, memberId, onDate);
-        io.out(`${bookId} lent to ${memberId}, due ${loan.dueAt}`);
+        const loan = lend(db, bookId, memberId, io.now);
+        io.out(`${bookId} lent to ${memberId}, due ${day(loan.dueAt)}`);
         changed = true;
         break;
       }
@@ -68,10 +69,10 @@ export function run(argv: string[], io: Io): number {
       }
       case 'overdue': {
         // Persist the transition so reminders can tell when a book became overdue.
-        if (sweepOverdue(db, onDate).length > 0) changed = true;
+        if (sweepOverdue(db, io.now).length > 0) changed = true;
         for (const loan of findOverdue(db)) {
           io.out(
-            `${loan.bookId}\t${loan.memberId}\tdue ${loan.dueAt}\toverdue since ${loan.overdueSince}`,
+            `${loan.bookId}\t${loan.memberId}\tdue ${day(loan.dueAt)}\toverdue since ${day(loan.overdueSince ?? loan.dueAt)}`,
           );
         }
         break;
@@ -79,7 +80,7 @@ export function run(argv: string[], io: Io): number {
       case 'list': {
         for (const book of db.books) {
           const loan = db.loans.find((l) => l.bookId === book.id);
-          const where = loan ? `\t${loan.memberId}, due ${loan.dueAt}` : '';
+          const where = loan ? `\t${loan.memberId}, due ${day(loan.dueAt)}` : '';
           io.out(`${book.id}\t${book.status}\t${book.title}${where}`);
         }
         break;

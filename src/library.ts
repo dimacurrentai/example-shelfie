@@ -1,23 +1,12 @@
 import type { Book, Database, Loan, Member, MemberTier } from './types.js';
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 /** Loan period per member tier, in days. */
 export const LOAN_PERIOD_DAYS: Record<MemberTier, number> = {
   basic: 14,
   plus: 28,
 };
-
-const pad = (n: number): string => String(n).padStart(2, '0');
-
-/** Local calendar date as YYYY-MM-DD. */
-export function today(now: Date = new Date()): string {
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-}
-
-export function addDays(date: string, days: number): string {
-  const d = new Date(`${date}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-}
 
 function findBook(db: Database, id: string): Book {
   const book = db.books.find((b) => b.id === id);
@@ -48,17 +37,18 @@ export function addMember(
   return member;
 }
 
-export function lend(db: Database, bookId: string, memberId: string, onDate: string): Loan {
+export function lend(db: Database, bookId: string, memberId: string, now: Date): Loan {
   const book = findBook(db, bookId);
   const member = findMember(db, memberId);
   if (book.status !== 'available') {
     throw new Error(`${book.title} is not available (${book.status})`);
   }
+  const dueAt = new Date(now.getTime() + LOAN_PERIOD_DAYS[member.tier] * DAY_MS);
   const loan: Loan = {
     bookId,
     memberId,
-    lentAt: onDate,
-    dueAt: addDays(onDate, LOAN_PERIOD_DAYS[member.tier]),
+    lentAt: now.toISOString(),
+    dueAt: dueAt.toISOString(),
   };
   db.loans.push(loan);
   book.status = 'on_loan';
@@ -76,16 +66,16 @@ export function giveBack(db: Database, bookId: string): Loan {
 
 /**
  * Moves every on_loan book that is past its due date to overdue and records
- * the day it became overdue. Safe to run repeatedly. Returns the loans it
+ * the instant it became overdue. Safe to run repeatedly. Returns the loans it
  * changed.
  */
-export function sweepOverdue(db: Database, onDate: string): Loan[] {
+export function sweepOverdue(db: Database, now: Date): Loan[] {
   const changed: Loan[] = [];
   for (const loan of db.loans) {
     const book = findBook(db, loan.bookId);
-    if (book.status === 'on_loan' && loan.dueAt < onDate) {
+    if (book.status === 'on_loan' && Date.parse(loan.dueAt) < now.getTime()) {
       book.status = 'overdue';
-      loan.overdueSince = addDays(loan.dueAt, 1);
+      loan.overdueSince = loan.dueAt;
       changed.push(loan);
     }
   }

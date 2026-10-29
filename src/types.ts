@@ -51,16 +51,25 @@ export interface Member {
 export interface Loan {
   bookId: string;
   memberId: string;
-  lentAt: string; // YYYY-MM-DD
-  dueAt: string; // YYYY-MM-DD
+  lentAt: string; // ISO 8601 instant in UTC
+  dueAt: string; // ISO 8601 instant in UTC; the loan is overdue once now is past it
   /** Set by sweepOverdue the first time a loan is found past its due date. */
   overdueSince?: string;
 }
 
+/** Version of the on-disk format. Bump it and add a migration in parse.ts when the shape changes. */
+export const DATABASE_VERSION = 2;
+
 export interface Database {
+  version: typeof DATABASE_VERSION;
   books: Book[];
   members: Member[];
   loans: Loan[];
 }
 
-export const emptyDatabase = (): Database => ({ books: [], members: [], loans: [] });
+export const emptyDatabase = (): Database => ({
+  version: DATABASE_VERSION,
+  books: [],
+  members: [],
+  loans: [],
+});
