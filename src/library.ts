@@ -21,6 +21,7 @@ function findMember(db: Database, id: string): Member {
 }
 
 export function addBook(db: Database, input: { id: string; title: string; author: string }): Book {
+  if (input.title.trim() === '') throw new Error('A book needs a title');
   if (db.books.some((b) => b.id === input.id)) throw new Error(`Book ${input.id} already exists`);
   const book: Book = { ...input, status: 'available' };
   db.books.push(book);
