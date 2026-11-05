@@ -75,6 +75,10 @@ test('an overdue book is not available, and returning it makes it available agai
   assert.equal(findOverdue(db).length, 0);
 });
 
+test('a book needs a title', () => {
+  assert.throws(() => addBook(emptyDatabase(), { id: 'b9', title: '  ', author: 'x' }), /needs a title/);
+});
+
 test('duplicate ids are rejected', () => {
   const db = shelf();
   assert.throws(() => addBook(db, { id: 'b1', title: 'x', author: 'y' }), /already exists/);
