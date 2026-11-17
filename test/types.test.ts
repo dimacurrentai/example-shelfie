@@ -19,3 +19,11 @@ test('parseMemberTier accepts every listed tier and rejects the rest', () => {
 test('reserved is not a loan status', () => {
   assert.throws(() => parseLoanStatus('reserved'), /Unknown loan status: "reserved"/);
 });
+
+test('the loan statuses are exactly these four', () => {
+  assert.deepEqual([...LOAN_STATUSES], ['available', 'on_loan', 'overdue', 'lost']);
+});
+
+test('the member tiers are exactly basic and plus', () => {
+  assert.deepEqual([...MEMBER_TIERS], ['basic', 'plus']);
+});

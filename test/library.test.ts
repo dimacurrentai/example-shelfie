@@ -6,6 +6,7 @@ import {
   findOverdue,
   giveBack,
   lend,
+  markLost,
   sweepOverdue,
 } from '../src/library.js';
 import { emptyDatabase } from '../src/types.js';
@@ -83,4 +84,29 @@ test('duplicate ids are rejected', () => {
   const db = shelf();
   assert.throws(() => addBook(db, { id: 'b1', title: 'x', author: 'y' }), /already exists/);
   assert.throws(() => addMember(db, { id: 'm1', name: 'x' }), /already exists/);
+});
+
+test('a lost book keeps its loan, is skipped by the sweep and cannot be lent', () => {
+  const db = shelf();
+  lend(db, 'b1', 'm1', T0);
+  sweepOverdue(db, after(15));
+  markLost(db, 'b1');
+  assert.equal(db.books[0].status, 'lost');
+  assert.equal(db.loans.length, 1);
+  assert.equal(findOverdue(db).length, 0);
+  assert.equal(sweepOverdue(db, after(40)).length, 0);
+  assert.throws(() => lend(db, 'b1', 'm1', after(40)), /not available \(lost\)/);
+});
+
+test('a lost book that turns up can be returned', () => {
+  const db = shelf();
+  lend(db, 'b1', 'm1', T0);
+  markLost(db, 'b1');
+  giveBack(db, 'b1');
+  assert.equal(db.books[0].status, 'available');
+  assert.equal(db.loans.length, 0);
+});
+
+test('only a book that is out can be lost', () => {
+  assert.throws(() => markLost(shelf(), 'b1'), /only a book that is out can be lost/);
 });

@@ -87,3 +87,16 @@ export function sweepOverdue(db: Database, now: Date): Loan[] {
 export function findOverdue(db: Database): Loan[] {
   return db.loans.filter((loan) => findBook(db, loan.bookId).status === 'overdue');
 }
+
+/**
+ * Marks a book that is out as lost. The loan stays, so we still know who had
+ * it last. Returning the book (it turned up) makes it available again.
+ */
+export function markLost(db: Database, bookId: string): Book {
+  const book = findBook(db, bookId);
+  if (book.status !== 'on_loan' && book.status !== 'overdue') {
+    throw new Error(`${book.title} is ${book.status}, only a book that is out can be lost`);
+  }
+  book.status = 'lost';
+  return book;
+}
