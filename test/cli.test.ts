@@ -83,3 +83,17 @@ test('overdue stores the status that list then shows', () => {
   s.call(['list']);
   assert.equal(s.out[0], 'b1\toverdue\tRefactoring\tm1, due 2026-09-24');
 });
+
+test('lost marks a book, overdue then ignores it', () => {
+  const s = shelf();
+  s.call(['add-book', 'b1', 'Refactoring', 'Fowler']);
+  s.call(['add-member', 'm1', 'Wen']);
+  s.call(['lend', 'b1', 'm1']);
+  assert.equal(s.call(['lost', 'b1']), 0);
+  s.call(['overdue'], new Date('2026-10-30T12:00:00Z'));
+  assert.deepEqual(s.out, []);
+  s.call(['list']);
+  assert.match(s.out[0], /^b1\tlost\tRefactoring\tm1, due 2026-09-24$/);
+  assert.equal(s.call(['lost', 'b1']), 1);
+  assert.match(s.err[0], /only a book that is out can be lost/);
+});
