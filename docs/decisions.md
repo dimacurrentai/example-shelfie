@@ -85,3 +85,23 @@ unrecognised values do not.
 
 Consequences: Change the shape of the file only by bumping
 `DATABASE_VERSION` and adding a step in `parse.ts`.
+
+## 2026-11-17: A `lost` status
+
+Status: accepted
+
+Context: A copy of Designing Data-Intensive Applications went out on
+2026-09-14 to a member who left the company at the end of October. It
+sat in the overdue list for three weeks and the reminders kept going to
+an address nobody read. Overdue means late and probably coming back; there
+was no way to say gone, stop chasing.
+
+Decision: `lost` is a fourth value of `LoanStatus`, after `available`, `on_loan` and
+`overdue`. It is set by
+hand with `shelfie lost <book>`, only for a book that is out. The overdue
+sweep and the reminders skip it, and it cannot be lent. The loan record is
+kept, so we know who had it last. If the book turns up, `shelfie return`
+makes it `available` again.
+
+Consequences: Replacement is a manual decision, outside shelfie. Old data
+files stay valid.

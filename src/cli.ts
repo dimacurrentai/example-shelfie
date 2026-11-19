@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util';
-import { addBook, addMember, findOverdue, giveBack, lend, sweepOverdue } from './library.js';
+import { addBook, addMember, findOverdue, giveBack, lend, markLost, sweepOverdue } from './library.js';
 import type { Store } from './store.js';
 import { parseMemberTier } from './types.js';
 
@@ -17,6 +17,7 @@ commands:
   add-member <id> <name> [--tier T] register a member; T is basic (default) or plus
   lend <book> <member>             lend a book
   return <book>                    take a book back
+  lost <book>                      mark a book that is out as lost
   overdue                          mark and list loans past their due date
   list                             list every book and its status
 `;
@@ -64,6 +65,13 @@ export function run(argv: string[], io: Io): number {
         const [bookId] = expect(args, 1, 'return <book>');
         giveBack(db, bookId);
         io.out(`${bookId} returned`);
+        changed = true;
+        break;
+      }
+      case 'lost': {
+        const [bookId] = expect(args, 1, 'lost <book>');
+        markLost(db, bookId);
+        io.out(`${bookId} marked lost`);
         changed = true;
         break;
       }
