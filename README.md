@@ -13,6 +13,7 @@ shelfie add-book b1 "The Pragmatic Programmer" "Hunt & Thomas"
 shelfie add-member m1 Jonas
 shelfie lend b1 m1
 shelfie overdue
+shelfie lost b1
 shelfie return b1
 shelfie list
 ```
@@ -54,9 +55,10 @@ Without `--tier` a member is `basic`.
 | `available` | on the shelf                                                         |
 | `on_loan`   | lent out and still within its loan period                            |
 | `overdue`   | past its due date; set by `shelfie overdue`, with the day it began   |
+| `lost`      | gone; set by hand with `shelfie lost <book>`, ignored by the sweep     |
 
 `shelfie overdue` is what moves books to `overdue`, so run it regularly
-(a daily cron job is plenty). Returning a book makes it `available` again.
+(a daily cron job is plenty). Returning a book makes it `available` again, even a `lost` one that turned up.
 
 ## Upgrading the data file
 
